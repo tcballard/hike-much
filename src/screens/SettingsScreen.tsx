@@ -97,26 +97,57 @@ export default function SettingsScreen() {
             ))}
           </View>
 
+          {/* Compass Calibration Guide */}
+          <View className="mt-8 bg-red-900/20 border border-red-500/30 rounded-xl p-4">
+            <Text className="text-red-400 font-semibold text-lg mb-3">Compass Calibration</Text>
+            <View className="space-y-3">
+              <View className="flex-row">
+                <Ionicons name="warning-outline" size={16} color="#f87171" />
+                <Text className="text-red-300 text-sm ml-2 flex-1">
+                  If compass seems inaccurate, tap "Calibrate" in compass screen
+                </Text>
+              </View>
+              <View className="flex-row">
+                <Ionicons name="refresh-outline" size={16} color="#f87171" />
+                <Text className="text-red-300 text-sm ml-2 flex-1">
+                  Move device in figure-8 pattern during calibration
+                </Text>
+              </View>
+              <View className="flex-row">
+                <Ionicons name="magnet-outline" size={16} color="#f87171" />
+                <Text className="text-red-300 text-sm ml-2 flex-1">
+                  Avoid metal objects, magnets, and electronics while using compass
+                </Text>
+              </View>
+            </View>
+          </View>
+
           {/* Usage Tips */}
-          <View className="mt-8 bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
+          <View className="mt-6 bg-blue-900/20 border border-blue-500/30 rounded-xl p-4">
             <Text className="text-blue-400 font-semibold text-lg mb-3">Usage Tips</Text>
             <View className="space-y-3">
               <View className="flex-row">
                 <Ionicons name="compass-outline" size={16} color="#60a5fa" />
                 <Text className="text-blue-300 text-sm ml-2 flex-1">
-                  Hold device flat and away from metal objects for accurate compass readings
+                  Hold device flat and level for best compass accuracy
                 </Text>
               </View>
               <View className="flex-row">
                 <Ionicons name="location-outline" size={16} color="#60a5fa" />
                 <Text className="text-blue-300 text-sm ml-2 flex-1">
-                  Enable location services for elevation and sun position features
+                  Magnetic declination is automatically calculated for true heading
+                </Text>
+              </View>
+              <View className="flex-row">
+                <Ionicons name="sunny-outline" size={16} color="#60a5fa" />
+                <Text className="text-blue-300 text-sm ml-2 flex-1">
+                  Sun position helps with navigation when GPS signal is weak
                 </Text>
               </View>
               <View className="flex-row">
                 <Ionicons name="battery-charging-outline" size={16} color="#60a5fa" />
                 <Text className="text-blue-300 text-sm ml-2 flex-1">
-                  Consider battery usage during long hikes - disable when not needed
+                  Consider battery usage during long hikes
                 </Text>
               </View>
             </View>
