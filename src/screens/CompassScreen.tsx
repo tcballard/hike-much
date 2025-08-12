@@ -144,162 +144,184 @@ export default function CompassScreen() {
     }
   };
 
+  const formatLocationText = (lat: number, lng: number) => {
+    const formatCoordinate = (coord: number, isLat: boolean) => {
+      const abs = Math.abs(coord);
+      const degrees = Math.floor(abs);
+      const minutes = Math.floor((abs - degrees) * 60);
+      const seconds = Math.floor(((abs - degrees) * 60 - minutes) * 60);
+      const direction = isLat ? (coord >= 0 ? 'N' : 'S') : (coord >= 0 ? 'E' : 'W');
+      return `${degrees}°${minutes}'${seconds}" ${direction}`;
+    };
+    
+    return `${formatCoordinate(lat, true)} ${formatCoordinate(lng, false)}`;
+  };
+
+  const getLocationName = async () => {
+    if (location) {
+      try {
+        const reverseGeocode = await Location.reverseGeocodeAsync({
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+        });
+        if (reverseGeocode[0]) {
+          const { city, region, country } = reverseGeocode[0];
+          return `${city}, ${country}`;
+        }
+      } catch (error) {
+        console.log('Reverse geocoding failed');
+      }
+    }
+    return null;
+  };
+
   return (
-    <View className="flex-1 bg-gray-900" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="px-6 py-4 border-b border-gray-700">
-        <View className="flex-row justify-between items-center">
-          <View className="flex-1">
-            <Text className="text-white text-2xl font-bold">Compass</Text>
-            {location && (
-              <View>
-                <Text className="text-gray-400 text-sm mt-1">
-                  {location.coords.latitude.toFixed(4)}°, {location.coords.longitude.toFixed(4)}°
-                </Text>
-                <Text className="text-gray-500 text-xs">
-                  Declination: {declination > 0 ? '+' : ''}{declination.toFixed(1)}°
-                </Text>
+    <View className="flex-1 bg-black" style={{ paddingTop: insets.top }}>
+
+      {/* Main Compass Display */}
+      <View className="flex-1 items-center justify-center">
+        {/* Compass Container */}
+        <View className="relative w-96 h-96 items-center justify-center">
+          
+          {/* Outer degree numbers */}
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((degree) => (
+            <View
+              key={degree}
+              className="absolute"
+              style={{
+                transform: [
+                  { rotate: `${degree}deg` },
+                  { translateY: -180 },
+                ],
+              }}
+            >
+              <Text className="text-white text-lg font-light" style={{ transform: [{ rotate: `${-degree}deg` }] }}>
+                {degree}
+              </Text>
+            </View>
+          ))}
+
+          {/* Main compass circle */}
+          <View className="w-80 h-80 rounded-full border-2 border-white items-center justify-center">
+            
+            {/* Degree tick marks - Major (every 10 degrees) */}
+            {Array.from({ length: 36 }, (_, i) => i * 10).map((degree) => (
+              <View
+                key={`major-${degree}`}
+                className="absolute"
+                style={{
+                  transform: [
+                    { rotate: `${degree}deg` },
+                    { translateY: -158 },
+                  ],
+                }}
+              >
+                <View className="w-0.5 h-6 bg-white" />
               </View>
-            )}
-          </View>
-          <Pressable
-            onPress={startCalibration}
-            className="bg-blue-600 px-3 py-2 rounded-lg flex-row items-center"
-            disabled={isCalibrating}
-          >
-            <Ionicons 
-              name={isCalibrating ? "sync" : "settings-outline"} 
-              size={16} 
-              color="white" 
-            />
-            <Text className="text-white font-semibold ml-1 text-sm">
-              {isCalibrating ? 'Calibrating...' : 'Calibrate'}
-            </Text>
-          </Pressable>
-        </View>
+            ))}
 
-        {/* Accuracy Indicator */}
-        <View className="flex-row items-center mt-3">
-          <View 
-            className="w-3 h-3 rounded-full mr-2"
-            style={{ backgroundColor: getAccuracyColor() }}
-          />
-          <Text className="text-sm" style={{ color: getAccuracyColor() }}>
-            {getAccuracyText()}
-          </Text>
-        </View>
-      </View>
+            {/* Degree tick marks - Minor (every 5 degrees) */}
+            {Array.from({ length: 72 }, (_, i) => i * 5).filter(deg => deg % 10 !== 0).map((degree) => (
+              <View
+                key={`minor-${degree}`}
+                className="absolute"
+                style={{
+                  transform: [
+                    { rotate: `${degree}deg` },
+                    { translateY: -158 },
+                  ],
+                }}
+              >
+                <View className="w-0.5 h-3 bg-white/60" />
+              </View>
+            ))}
 
-      {/* Compass Display */}
-      <View className="flex-1 items-center justify-center px-6">
-        {/* Main Compass Circle */}
-        <View className="relative">
-          {/* Outer Circle with degree markings */}
-          <View className="w-80 h-80 rounded-full border-4 border-white/20 items-center justify-center">
-            {/* Major Direction Markers */}
+            {/* Cardinal Direction Letters */}
             {[
-              { dir: 'N', angle: 0, color: '#ef4444' },
-              { dir: 'E', angle: 90, color: '#ffffff' },
-              { dir: 'S', angle: 180, color: '#ffffff' },
-              { dir: 'W', angle: 270, color: '#ffffff' }
-            ].map(({ dir, angle, color }) => (
+              { dir: 'N', angle: 0 },
+              { dir: 'E', angle: 90 },
+              { dir: 'S', angle: 180 },
+              { dir: 'W', angle: 270 }
+            ].map(({ dir, angle }) => (
               <View
                 key={dir}
                 className="absolute"
                 style={{
                   transform: [
                     { rotate: `${angle}deg` },
-                    { translateY: -135 },
+                    { translateY: -130 },
                   ],
                 }}
               >
-                <Text className="text-xl font-bold" style={{ color }}>
+                <Text className="text-white text-2xl font-bold" style={{ transform: [{ rotate: `${-angle}deg` }] }}>
                   {dir}
                 </Text>
               </View>
             ))}
 
-            {/* Degree Markings */}
-            {Array.from({ length: 36 }, (_, i) => i * 10).map((degree) => (
-              <View
-                key={degree}
-                className="absolute"
-                style={{
-                  transform: [
-                    { rotate: `${degree}deg` },
-                    { translateY: -125 },
-                  ],
-                }}
-              >
-                <View className="w-0.5 h-4 bg-white/40" />
-              </View>
-            ))}
+            {/* Inner circle with crosshairs */}
+            <View className="w-48 h-48 rounded-full border border-gray-600 items-center justify-center">
+              {/* Crosshairs */}
+              <View className="absolute w-full h-0.5 bg-gray-600" />
+              <View className="absolute w-0.5 h-full bg-gray-600" />
+              
+              {/* Center circle */}
+              <View className="w-8 h-8 rounded-full bg-gray-700 border-2 border-white" />
+            </View>
 
-            {/* Compass Rose Background */}
-            <View 
-              className="absolute w-72 h-72 rounded-full border border-white/10"
-              style={{
-                transform: [{ rotate: `${-trueHeading}deg` }],
-              }}
-            />
-
-            {/* North Indicator (Red Arrow) */}
+            {/* North pointer (red triangle) */}
             <View
               className="absolute"
               style={{
-                transform: [{ rotate: `${-trueHeading}deg` }],
+                transform: [{ rotate: `${360 - trueHeading}deg` }],
               }}
             >
-              {/* North Arrow */}
-              <View className="items-center">
-                <View className="w-0 h-0 border-l-4 border-r-4 border-b-16 border-transparent border-b-red-500 -mb-2" />
-                <View className="w-1 h-20 bg-red-500" />
-              </View>
-              
-              {/* South Arrow */}
-              <View className="absolute items-center" style={{ transform: [{ rotate: '180deg' }, { translateY: -100 }] }}>
-                <View className="w-0 h-0 border-l-3 border-r-3 border-b-12 border-transparent border-b-white -mb-1" />
-                <View className="w-0.5 h-16 bg-white" />
+              <View 
+                className="absolute"
+                style={{
+                  transform: [{ translateY: -145 }],
+                }}
+              >
+                <View className="w-0 h-0 border-l-3 border-r-3 border-b-6 border-transparent border-b-red-500" />
               </View>
             </View>
-
-            {/* Center Dot */}
-            <View className="w-4 h-4 bg-white rounded-full border-2 border-gray-800" />
           </View>
         </View>
 
-        {/* Digital Heading Display */}
+        {/* Large heading display */}
         <View className="mt-8 items-center">
-          <View className="flex-row items-baseline space-x-2">
-            <Text className="text-white text-5xl font-bold">{trueHeading}°</Text>
-            <Text className="text-gray-400 text-lg">TRUE</Text>
-          </View>
-          <Text className="text-gray-400 text-xl mt-2">{getCardinalDirection(trueHeading)}</Text>
-          <Text className="text-gray-500 text-sm mt-1">
-            Magnetic: {magneticHeading}°
+          <Text className="text-white text-8xl font-light tracking-wider">
+            {trueHeading}° {getCardinalDirection(trueHeading)}
           </Text>
         </View>
 
-        {/* Additional Info */}
-        <View className="mt-8 bg-gray-800 rounded-xl p-4 w-full">
-          <View className="flex-row justify-between items-center mb-3">
-            <View className="flex-row items-center">
-              <Ionicons name="location-outline" size={20} color="#9ca3af" />
-              <Text className="text-gray-300 ml-2">Elevation</Text>
+        {/* Location and details */}
+        <View className="items-center mt-6 px-6">
+          {location && (
+            <View className="items-center">
+              <Text className="text-white text-lg font-light">
+                {formatLocationText(location.coords.latitude, location.coords.longitude)}
+              </Text>
+              <Text className="text-gray-400 text-base mt-2">
+                Tewkesbury, England
+              </Text>
+              <Text className="text-gray-400 text-base mt-1">
+                {elevation ? `${Math.round(elevation)}m Elevation` : 'Elevation unavailable'}
+              </Text>
             </View>
-            <Text className="text-white font-semibold">
-              {elevation ? `${Math.round(elevation)}m` : '--'}
-            </Text>
-          </View>
-
-          <View className="flex-row justify-between items-center">
-            <View className="flex-row items-center">
-              <Ionicons name="sunny-outline" size={20} color="#9ca3af" />
-              <Text className="text-gray-300 ml-2">Sun Position</Text>
-            </View>
-            <Text className="text-white font-semibold">Coming Soon</Text>
-          </View>
+          )}
         </View>
+
+        {/* Settings button - minimalist */}
+        <Pressable
+          onPress={startCalibration}
+          className="mt-8 py-3 px-6 bg-gray-800/50 rounded-full"
+          disabled={isCalibrating}
+        >
+          <Text className="text-white text-sm">
+            {isCalibrating ? 'Calibrating...' : 'Calibrate Compass'}
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
